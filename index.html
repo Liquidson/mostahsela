@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مستحصله — ابزار پردازش حروف ابجدی</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<canvas id="sigil-canvas"></canvas>
+
+<!-- ═══════════════════════════════ TOP NAV ═══════════════════════════════ -->
+<nav class="top-nav">
+  <button class="hamburger-btn" id="hamburger-btn" title="منو">☰</button>
+  <div class="nav-title">مستحصله</div>
+  <div class="nav-page-indicator" id="nav-indicator">صفحه اصلی</div>
+</nav>
+
+<!-- ═══════════════════════════════ DRAWER ═══════════════════════════════ -->
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span class="drawer-header-title">◈ منو</span>
+    <button class="drawer-close" id="drawer-close">✕</button>
+  </div>
+  <div class="drawer-menu">
+    <div class="drawer-section-label">صفحات</div>
+    <button class="drawer-item active-page" data-goto="page-main" data-drawer-item>
+      <span class="di-icon">⟁</span> صفحه اصلی
+    </button>
+    <button class="drawer-item" data-goto="page-history" data-drawer-item>
+      <span class="di-icon">◷</span> تاریخچه نتایج
+    </button>
+    <div class="drawer-section-label" style="margin-top:.5rem">راهنما</div>
+    <button class="drawer-item" data-goto="page-help" data-drawer-item>
+      <span class="di-icon">◉</span> راهنمای استفاده
+    </button>
+    <button class="drawer-item" data-goto="page-tables" data-drawer-item>
+      <span class="di-icon">⊞</span> جداول آوایی
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: MAIN ═══════════════════════════════ -->
+<div class="page active" id="page-main">
+  <div class="app-wrapper">
+    <header class="site-header">
+      <div class="header-ornament">✦ ✦ ✦</div>
+      <h1 class="site-title">مستحصله</h1>
+      <p class="site-subtitle">ابزار پردازش حروف ابجدی — علم جفر</p>
+    </header>
+
+    <!-- ورودی -->
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> رشته ورودی</div>
+      <label for="input-string">حروف را با فاصله وارد کنید</label>
+      <input type="text" id="input-string" placeholder="مثال: ف ق ز ه ک د" autocomplete="off" spellcheck="false">
+      <div class="error-msg" id="input-error">لطفاً رشته‌ای وارد کنید.</div>
+    </div>
+
+    <!-- الگو -->
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> الگوی مستحصله</div>
+      <div class="mode-grid">
+        <button class="mode-btn active" data-mode="abjad-up">
+          ترقی ابجدی<span class="mode-label">رو به جلو در ابجد</span>
+        </button>
+        <button class="mode-btn" data-mode="abjad-down">
+          تنزل ابجدی<span class="mode-label">رو به عقب در ابجد</span>
+        </button>
+        <button class="mode-btn" data-mode="circle-up">
+          ترقی دایره<span class="mode-label">دایره دلخواه — جلو</span>
+        </button>
+        <button class="mode-btn" data-mode="circle-down">
+          تنزل دایره<span class="mode-label">دایره دلخواه — عقب</span>
+        </button>
+        <button class="mode-btn" data-mode="deletion">
+          حذفی<span class="mode-label">حذف حروف مردود</span>
+        </button>
+        <button class="mode-btn" data-mode="queue">
+          صفی<span class="mode-label">صف انتظار برای مردودها</span>
+        </button>
+      </div>
+      <div id="custom-circle-section">
+        <label for="custom-circle">دایره دلخواه (حروف با فاصله)</label>
+        <input type="text" id="custom-circle"
+          placeholder="مثال: ا ل م ح ر ف ق ز ه ک د س ع ن ب ج و ی ت ث خ ذ ض ظ غ ص ط"
+          spellcheck="false">
+        <div class="error-msg" id="circle-error">لطفاً دایره دلخواه را وارد کنید.</div>
+      </div>
+    </div>
+
+    <!-- آزمون‌ها -->
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> آزمون‌ها</div>
+      <div class="tests-grid">
+
+        <div class="test-block" id="block-tanaqoz">
+          <div class="test-header">
+            <span class="test-name">تناقض آوایی</span>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-tanaqoz" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="test-number-label">بررسی با چند حرف آخر</div>
+          <input type="number" class="test-number-input" id="num-tanaqoz" value="3" min="1" max="28">
+        </div>
+
+        <div class="test-block" id="block-hamavai">
+          <div class="test-header">
+            <span class="test-name">هم‌آوایی</span>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-hamavai" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="test-number-label">بررسی با چند حرف آخر</div>
+          <input type="number" class="test-number-input" id="num-hamavai" value="2" min="1" max="28">
+        </div>
+
+        <div class="test-block" id="block-takrar">
+          <div class="test-header">
+            <span class="test-name">تکرار</span>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-takrar" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="test-number-label">بررسی با چند حرف آخر</div>
+          <input type="number" class="test-number-input" id="num-takrar" value="5" min="1" max="28">
+        </div>
+
+      </div>
+      <div class="error-msg" id="tests-error">حداقل یک آزمون باید فعال باشد.</div>
+    </div>
+
+    <button class="run-btn" id="run-btn">⟁ اجرای مستحصله ⟁</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: RESULT ═══════════════════════════════ -->
+<div class="page" id="page-result">
+  <div class="app-wrapper">
+    <div class="page-title-bar">
+      <h2>◈ نتیجه مستحصله</h2>
+      <p id="result-meta-info">—</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> سطر مستحصلات نهایی</div>
+      <div class="result-final">
+        <div class="result-final-label">نتیجه</div>
+        <div class="result-final-value" id="final-row"></div>
+      </div>
+      <div class="result-summary">
+        <div class="summary-chip">
+          <div class="chip-label">پذیرفته بدون تغییر</div>
+          <div class="chip-value" id="sum-accepted">—</div>
+        </div>
+        <div class="summary-chip">
+          <div class="chip-label">تغییریافته</div>
+          <div class="chip-value" id="sum-changed">—</div>
+        </div>
+        <div class="summary-chip">
+          <div class="chip-label">حذف‌شده / ناممتحن</div>
+          <div class="chip-value" id="sum-removed">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> گزارش مرحله‌به‌مرحله</div>
+      <div class="step-log" id="step-log"></div>
+
+      <div class="ornament-divider" style="margin-top:1.2rem">— ✦ —</div>
+
+      <div class="action-row" style="margin-top:1rem">
+        <button class="action-btn" id="btn-copy-result">
+          <span>⎘</span> کپی نتیجه
+        </button>
+        <button class="action-btn" id="btn-copy-full">
+          <span>⎙</span> کپی کامل
+        </button>
+        <button class="action-btn" id="btn-save-result">
+          <span>◉</span> ذخیره نتیجه
+        </button>
+      </div>
+
+      <div class="note-section">
+        <label for="result-note">یادداشت (با ذخیره، همراه نتیجه ثبت می‌شود)</label>
+        <textarea class="note-textarea" id="result-note"
+          placeholder="یادداشت خود را اینجا بنویسید..."></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="back-bar">
+    <button class="back-btn" data-goto="page-main">↩ بازگشت به صفحه اصلی</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: HISTORY ═══════════════════════════════ -->
+<div class="page" id="page-history">
+  <div class="app-wrapper">
+    <div class="page-title-bar">
+      <h2>◷ تاریخچه نتایج</h2>
+      <p>نتایج ذخیره‌شده در این دستگاه</p>
+    </div>
+    <div style="margin-bottom:1rem">
+      <button class="action-btn" id="btn-clear-history"
+        style="max-width:180px;color:#ad7a7a;border-color:#3d1a1a">
+        <span>✕</span> پاک‌کردن همه
+      </button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+  <div class="back-bar">
+    <button class="back-btn" data-goto="page-main">↩ بازگشت به صفحه اصلی</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: HELP ═══════════════════════════════ -->
+<div class="page" id="page-help">
+  <div class="app-wrapper">
+    <div class="page-title-bar"><h2>◉ راهنمای استفاده</h2></div>
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> الگوهای مستحصله</div>
+      <div style="line-height:2;color:var(--parchment2);font-size:1rem">
+        <p style="margin-bottom:.8rem"><strong style="color:var(--copper-glow)">ترقی ابجدی:</strong> حرف مردود در ترتیب ابجدی یک پله به جلو می‌رود تا قبول شود.</p>
+        <p style="margin-bottom:.8rem"><strong style="color:var(--copper-glow)">تنزل ابجدی:</strong> حرف مردود در ترتیب ابجدی یک پله به عقب می‌رود.</p>
+        <p style="margin-bottom:.8rem"><strong style="color:var(--copper-glow)">ترقی/تنزل دایره:</strong> حرکت در دایره دلخواه کاربر به جای ترتیب ابجدی.</p>
+        <p style="margin-bottom:.8rem"><strong style="color:var(--copper-glow)">حذفی:</strong> حرف مردود از سطر مستحصلات حذف می‌شود.</p>
+        <p><strong style="color:var(--copper-glow)">صفی:</strong> حرف مردود در صف انتظار می‌ماند و با هر تغییر سطر دوباره آزمون می‌شود.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> آزمون‌ها</div>
+      <div style="line-height:2;color:var(--parchment2);font-size:1rem">
+        <p style="margin-bottom:.8rem"><strong style="color:var(--copper-glow)">تناقض آوایی:</strong> بررسی می‌کند که حرف جدید با N حرف آخر سطر مستحصلات تناقض آوایی نداشته باشد.</p>
+        <p style="margin-bottom:.8rem"><strong style="color:var(--copper-glow)">هم‌آوایی:</strong> بررسی می‌کند که هم‌آوای حرف جدید در N حرف آخر سطر وجود نداشته باشد.</p>
+        <p><strong style="color:var(--copper-glow)">تکرار:</strong> بررسی می‌کند که خود حرف در N حرف آخر سطر تکرار نشده باشد.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> استثنای حق</div>
+      <div style="line-height:2;color:var(--parchment2);font-size:1rem">
+        <p>اگر یکی از حروف (ه، ح) با یکی از حروف (ق، غ) مجاور باشند و در صوت «حق» خوانده شوند، از آزمون تناقض آوایی مستثنی هستند.</p>
+      </div>
+    </div>
+  </div>
+  <div class="back-bar">
+    <button class="back-btn" data-goto="page-main">↩ بازگشت به صفحه اصلی</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: TABLES ═══════════════════════════════ -->
+<div class="page" id="page-tables">
+  <div class="app-wrapper">
+    <div class="page-title-bar"><h2>⊞ جداول آوایی</h2></div>
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> جدول تناقض آوایی</div>
+      <div id="tanaqoz-table-display" style="font-family:'Amiri',serif;font-size:.95rem;line-height:2"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">◈</span> جدول هم‌آوایی</div>
+      <div id="hamavai-table-display" style="font-family:'Amiri',serif;font-size:.95rem;line-height:2"></div>
+    </div>
+  </div>
+  <div class="back-bar">
+    <button class="back-btn" data-goto="page-main">↩ بازگشت به صفحه اصلی</button>
+  </div>
+</div>
+
+<!-- Toast + Scroll Top -->
+<div class="toast" id="toast"></div>
+<button id="scroll-top" title="بالا">↑</button>
+
+<!-- نقطه ورود اصلی — ES Modules -->
+<script type="module" src="src/app.js"></script>
+
+</body>
+</html>
